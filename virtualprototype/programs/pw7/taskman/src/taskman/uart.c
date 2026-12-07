@@ -95,20 +95,40 @@ static int on_wait(struct taskman_handler* handler, void* stack, void* arg) {
 
 static int can_resume(struct taskman_handler* handler, void* stack, void* arg) {
     UNUSED(handler);
+    UNUSED(stack);
 
     struct wait_data* wait_data = (struct wait_data*)arg;
     struct uart_buffer* uart_buffer = &uart_handler.uart_buffer;
 
-    // Check if the UART buffer has data.
-    // If that is the case, extract data and write it to wait_data->buffer.
-    // I strongly suggest that you first read `struct wait_data` definition.
-    // Can resume if either (1) buffer is full, (2) found a new line character
-    //
-    // Note: that we need to put a '\0' at the end of the line.
-    // Note: do not write the new line character
+    if (wait_data->buffer_capacity == 0) {
+        uart_handler.stack = NULL;
+        return 1;
+    }
 
+    while (uart_buffer_nonempty(uart_buffer) &&
+           wait_data->length < wait_data->buffer_capacity - 1) {
+        uint8_t ch = uart_buffer_pop(uart_buffer);
 
-    IMPLEMENT_ME;
+        if (ch == '\n' || ch == '\r') {
+            if (ch == '\r' && uart_buffer_nonempty(uart_buffer) &&
+                uart_buffer_head(uart_buffer) == '\n') {
+                uart_buffer_pop(uart_buffer);
+            }
+            wait_data->buffer[wait_data->length] = '\0';
+            uart_handler.stack = NULL;
+            return 1;
+        }
+
+        wait_data->buffer[wait_data->length++] = ch;
+    }
+
+    if (wait_data->length >= wait_data->buffer_capacity - 1) {
+        wait_data->buffer[wait_data->length] = '\0';
+        uart_handler.stack = NULL;
+        return 1;
+    }
+
+    return 0;
 }
 
 static void loop(struct taskman_handler* handler) {
@@ -117,12 +137,12 @@ static void loop(struct taskman_handler* handler) {
     volatile char* uart = (volatile char*)UART_BASE;
     struct uart_buffer* uart_buffer = &uart_handler.uart_buffer;
 
-    // If available, read data from UART and put it to the UART buffer
-    // You can discard data if the buffer is full.
-    // see: support/src/uart.c for help.
-
-
-    IMPLEMENT_ME;
+    while ((uart[UART_LINE_STATUS_REGISTER] & UART_RX_AVAILABLE_MASK) != 0) {
+        uint8_t ch = (uint8_t)(*uart);
+        if (uart_buffer_nonfull(uart_buffer)) {
+            uart_buffer_put(uart_buffer, ch);
+        }
+    }
 }
 
 void taskman_uart_glinit() {
