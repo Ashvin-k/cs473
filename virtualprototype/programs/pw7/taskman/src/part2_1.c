@@ -133,8 +133,8 @@ void part2_1() {
     coro_glinit();
     taskman_glinit();
 
-    taskman_semaphore_glinit();
-    taskman_uart_glinit();
+    //taskman_semaphore_glinit();
+    //taskman_uart_glinit();
     taskman_tick_glinit();
 
     taskman_spawn(&entry_task, NULL, 4ull << 10);

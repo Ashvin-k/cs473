@@ -76,25 +76,46 @@ void taskman_glinit() {
 }
 
 void* taskman_spawn(coro_fn_t coro_fn, void* arg, size_t stack_sz) {
-    // (1) allocate stack space for the new task
-    // (2) initialize the coroutine and struct task_data
-    // (3) register the coroutine in the tasks array
-    // use die_if_not() statements to handle error conditions (like no memory)
+    die_if_not(taskman.tasks_count < TASKMAN_NUM_TASKS);
+    die_if_not(taskman.stack_offset + stack_sz <= TASKMAN_STACK_SIZE);
 
+    void* stack = &taskman.stack[taskman.stack_offset];
+    taskman.stack_offset += stack_sz;
 
-    IMPLEMENT_ME;
+    coro_init(stack, stack_sz, coro_fn, arg);
+
+    struct task_data* task_data = coro_data(stack);
+    task_data->wait.handler = NULL;
+    task_data->wait.arg = NULL;
+    task_data->running = 0;
+
+    taskman.tasks[taskman.tasks_count++] = stack;
+    return stack;
 }
 
 void taskman_loop() {
-    // (a) Call the `loop` functions of all the wait handlers.
-    // (b) Iterate over all the tasks, and resume them if.
-    //        * The task is not complete.
-    //        * it yielded using `taskman_yield`.
-    //        * the waiting handler says it can be resumed.
-
     while (!taskman.should_stop) {
+        for (size_t i = 0; i < taskman.handlers_count; ++i) {
+            if (taskman.handlers[i]->loop != NULL)
+                taskman.handlers[i]->loop(taskman.handlers[i]);
+        }
 
-        IMPLEMENT_ME;
+        for (size_t i = 0; i < taskman.tasks_count; ++i) {
+            void* stack = taskman.tasks[i];
+            struct task_data* task_data = coro_data(stack);
+
+            if (task_data->running || coro_completed(stack, NULL))
+                continue;
+
+            struct taskman_handler* h = task_data->wait.handler;
+            if (h == NULL || h->can_resume(h, stack, task_data->wait.arg)) {
+                task_data->running = 1;
+                task_data->wait.handler = NULL;
+                task_data->wait.arg = NULL;
+                coro_resume(stack);
+                task_data->running = 0;
+            }
+        }
     }
 }
 
@@ -114,15 +135,18 @@ void taskman_register(struct taskman_handler* handler) {
 
 void taskman_wait(struct taskman_handler* handler, void* arg) {
     void* stack = coro_stack();
-    struct task_data* task_data = coro_data(stack);
+    struct task_data* task_data = (struct task_data*)coro_data(stack);
 
-    // I suggest that you read `struct taskman_handler` definition.
-    // Call handler->on_wait, see if there is a need to yield.
-    // Update the wait field of the task_data.
-    // Yield if necessary.
+    // on_wait returns 0 if the task should wait (yield), 1 if it can continue immediately.
+    if (handler != NULL && handler->on_wait != NULL) {
+        if (handler->on_wait(handler, stack, arg)) {
+            return;
+        }
+    }
 
-
-    IMPLEMENT_ME;
+    task_data->wait.handler = handler;
+    task_data->wait.arg = arg;
+    coro_yield();
 }
 
 void taskman_yield() {
