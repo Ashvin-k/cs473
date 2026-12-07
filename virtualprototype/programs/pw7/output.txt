@@ -1,0 +1,145 @@
+Part 1: Coroutines
+func = part1
+func = test_fn, data = 0xaaaabeef
+func = test_fn, i = 0, arg = 0xdeadbeef
+func = part1
+func = f, x = 15
+func = part1
+func = test_fn, f(15 + i) = 75
+func = test_fn, i = 1, arg = 0xdeadbeef
+func = part1
+func = f, x = 16
+func = part1
+func = test_fn, f(15 + i) = 76
+func = test_fn, i = 2, arg = 0xdeadbeef
+func = part1
+func = f, x = 17
+func = part1
+func = test_fn, f(15 + i) = 77
+func = test_fn, i = 3, arg = 0xdeadbeef
+func = part1
+func = f, x = 18
+func = part1
+func = test_fn, f(15 + i) = 78
+done.
+result = 10
+Part 2.1: Single-core Task Manager Implementation
+now executing: part2_1
+hello from the entry_task
+[ t =          0 ms ] entry_task: waiting for all up_task's to finish
+[ t =         14 ms ] periodic_task: period = 1000
+[ t =         14 ms ] periodic_task: period = 3000
+[ t =         14 ms ] periodic_task: period = 9000
+[ t =       1015 ms ] periodic_task: period = 1000
+[ t =       2015 ms ] up_task: complete
+[ t =       2022 ms ] entry_task: done 1
+[ t =       2022 ms ] periodic_task: period = 1000
+[ t =       3015 ms ] periodic_task: period = 3000
+[ t =       3015 ms ] up_task: complete
+[ t =       3031 ms ] entry_task: done 2
+[ t =       3031 ms ] periodic_task: period = 1000
+[ t =       4015 ms ] up_task: complete
+[ t =       4022 ms ] entry_task: done 3
+[ t =       4022 ms ] entry_task: all up_task's are complete
+[ t =       4022 ms ] entry_task: blocking all up_task's for 2 seconds
+[ t =       4048 ms ] periodic_task: period = 1000
+[ t =       4379 ms ] uart_task: received line with length = 12 (total = 12): hello world$
+[ t =       4394 ms ] uart_task: received line with length = 0 (total = 12): 
+[ t =       5049 ms ] periodic_task: period = 1000
+[ t =       6016 ms ] periodic_task: period = 3000
+[ t =       6025 ms ] up_task: complete
+[ t =       6025 ms ] up_task: complete
+[ t =       6025 ms ] up_task: complete
+[ t =       6050 ms ] periodic_task: period = 1000
+[ t =       7027 ms ] entry_task: stopping the task manager loop
+Part 2.2: Dual-core Task Manager Implementation
+CPU with id 1 is working!
+CPU with id 2 is working!
+print_task: arg = task1, cpu id = 1
+print_task: arg = task2, cpu id = 2
+print_task: arg = task3, cpu id = 1
+print_task: arg = task4, cpu id = 2
+bouncing_ball_task
+print_task: arg = task1, cpu id = 2
+print_task: arg = task2, cpu id = 1
+print_task: arg = task3, cpu id = 2
+print_task: arg = task4, cpu id = 1
+print_task: arg = task1, cpu id = 1
+print_task: arg = task2, cpu id = 2
+print_task: arg = task3, cpu id = 1
+print_task: arg = task4, cpu id = 2
+print_task: arg = task1, cpu id = 2
+print_task: arg = task2, cpu id = 1
+print_task: arg = task3, cpu id = 2
+print_task: arg = task4, cpu id = 1
+print_task: arg = task1, cpu id = 1
+print_task: arg = task2, cpu id = 2
+print_task: arg = task3, cpu id = 1
+print_task: arg = task4, cpu id = 2
+print_task: arg = task1, cpu id = 2
+print_task: arg = task2, cpu id = 1
+print_task: arg = task3, cpu id = 2
+print_task: arg = task4, cpu id = 1
+print_task: arg = task1, cpu id = 1
+print_task: arg = task2, cpu id = 2
+print_task: arg = task3, cpu id = 1
+print_task: arg = task4, cpu id = 2
+print_task: arg = task1, cpu id = 2
+print_task: arg = task2, cpu id = 1
+print_task: arg = task3, cpu id = 2
+print_task: arg = task4, cpu id = 1
+print_task: arg = task1, cpu id = 1
+print_task: arg = task2, cpu id = 2
+print_task: arg = task3, cpu id = 1
+print_task: arg = task4, cpu id = 2
+print_task: arg = task1, cpu id = 2
+print_task: arg = task2, cpu id = 1
+print_task: arg = task3, cpu id = 2
+print_task: arg = task4, cpu id = 1
+print_task: arg = task1, cpu id = 1
+print_task: arg = task2, cpu id = 2
+print_task: arg = task3, cpu id = 1
+print_task: arg = task4, cpu id = 2
+print_task: arg = task1, cpu id = 2
+print_task: arg = task2, cpu id = 1
+print_task: arg = task3, cpu id = 2
+print_task: arg = task4, cpu id = 1
+print_task: arg = task1, cpu id = 1
+print_task: arg = task2, cpu id = 2
+print_task: arg = task3, cpu id = 1
+print_task: arg = task4, cpu id = 2
+print_task: arg = task1, cpu id = 2
+print_task: arg = task2, cpu id = 1
+print_task: arg = task3, cpu id = 2
+print_task: arg = task4, cpu id = 1
+print_task: arg = task1, cpu id = 1
+print_task: arg = task2, cpu id = 2
+print_task: arg = task3, cpu id = 1
+print_task: arg = task4, cpu id = 2
+print_task: arg = task1, cpu id = 2
+print_task: arg = task2, cpu id = 1
+print_task: arg = task3, cpu id = 2
+print_task: arg = task4, cpu id = 1
+print_task: arg = task1, cpu id = 1
+print_task: arg = task2, cpu id = 2
+print_task: arg = task3, cpu id = 1
+print_task: arg = task4, cpu id = 2
+print_task: arg = task1, cpu id = 2
+print_task: arg = task2, cpu id = 1
+print_task: arg = task3, cpu id = 2
+print_task: arg = task4, cpu id = 1
+print_task: arg = task1, cpu id = 1
+print_task: arg = task2, cpu id = 2
+print_task: arg = task3, cpu id = 1
+print_task: arg = task4, cpu id = 2
+print_task: arg = task1, cpu id = 2
+print_task: arg = task2, cpu id = 1
+print_task: arg = task3, cpu id = 2
+print_task: arg = task4, cpu id = 1
+print_task: arg = task1, cpu id = 1
+print_task: arg = task2, cpu id = 2
+print_task: arg = task3, cpu id = 1
+print_task: arg = task4, cpu id = 2
+print_task: arg = task1, cpu id = 2
+print_task: arg = task2, cpu id = 1
+print_task: arg = task3, cpu id = 2
